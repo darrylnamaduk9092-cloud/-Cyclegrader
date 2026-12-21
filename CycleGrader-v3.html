@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d2222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cycle Grader</title>
+<style>
+  :root {
+    --bg-main: #0f1a1a;
+    --bg-header: #132828;
+    --bg-card: #162e2e;
+    --bg-input: #1d3a3a;
+    --accent-gold: #c9a227;
+    --accent-blue: #38bdf8;
+    --accent-teal: #2dd4bf;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border-color: #264848;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top App Bar */
+  header {
+    background-color: var(--bg-header);
+    padding: 14px 16px 0 16px;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+
+  .app-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .app-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent-gold);
+    color: #0f1a1a;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1rem;
+  }
+
+  .mode-badge {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 12px;
+    background: var(--bg-input);
+    color: var(--accent-teal);
+    border: 1px solid var(--border-color);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--accent-gold);
+    border-bottom-color: var(--accent-gold);
+  }
+
+  /* Main Container */
+  main {
+    flex: 1;
+    padding: 18px 16px 40px 16px;
+    max-width: 540px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+
+  /* Benchmark Quick Selector Bar */
+  .benchmark-bar {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+  }
+
+  .benchmark-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tier-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tier-btn {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .tier-btn .tier-name {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .tier-btn .tier-speed {
+    display: block;
+    font-size: 0.72rem;
+    margin-top: 2px;
+    color: var(--text-secondary);
+  }
+
+  .tier-btn.active {
+    background-color: rgba(201, 162, 39, 0.18);
+    border-color: var(--accent-gold);
+  }
+
+  .tier-btn.active .tier-name {
+    color: var(--accent-gold);
+  }
+
+  .tier-btn.active .tier-speed {
+    color: var(--text-primary);
+  }
+
+  /* Form Rows */
+  .form-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+
+  .form-group label {
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 500;
+    min-width: 110px;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  input[type="number"], input[type="text"], select {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 1rem;
+    outline: none;
+    width: 100%;
+    max-width: 160px;
+    text-align: center;
+  }
+
+  input[type="text"].name-input {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent-blue);
+  }
+
+  /* Gender Toggle Pills */
+  .gender-toggle {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 196px;
+  }
+
+  .gender-btn {
+    flex: 1;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 10px 8px;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .gender-btn.active {
+    background-color: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue);
+  }
+
+  .time-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .time-inputs input {
+    width: 62px;
+    padding: 10px 6px;
+  }
+
+  .time-sep {
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .unit-tag {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    min-width: 28px;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .btn:active {
+    opacity: 0.85;
+  }
+
+  .btn-primary {
+    background-color: #2b5454;
+    color: var(--text-primary);
+    border: 1px solid #3c7373;
+  }
+
+  .btn-secondary {
+    background-color: #1f3636;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+  }
+
+  .btn-accent {
+    background-color: var(--accent-gold);
+    color: #0f1a1a;
+  }
+
+  /* Popup Result Card (Run Grader Style) */
+  .result-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .result-modal-overlay.open {
+    display: flex;
+  }
+
+  .result-dialog {
+    background-color: #112a2a;
+    border: 1px solid #2e5959;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 340px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    animation: popIn 0.16s ease-out;
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.94); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .dialog-header {
+    background-color: #1a3b3b;
+    padding: 16px 20px;
+    border-bottom: 1px solid #2e5959;
+    color: var(--accent-gold);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .dialog-body {
+    padding: 22px 20px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+
+  .stat-label {
+    color: var(--text-primary);
+  }
+
+  .stat-value {
+    color: var(--accent-blue);
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+
+  .breakdown-box {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-color);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .dialog-footer {
+    padding: 0 20px 20px 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .dialog-ok {
+    background-color: #3a5252;
+    color: var(--text-primary);
+    border: none;
+    padding: 10px 36px;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Compare / Leaderboard Tab */
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .field-col label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .field-col input, .field-col select {
+    max-width: 100%;
+    padding: 8px 8px;
+    font-size: 0.95rem;
+  }
+
+  .leaderboard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rider-item {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rider-item.rank-1 {
+    border-color: var(--accent-gold);
+    background: linear-gradient(90deg, rgba(201,162,39,0.12) 0%, var(--bg-card) 100%);
+  }
+
+  .rank-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-weight: 800;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rank-1 .rank-badge {
+    background: var(--accent-gold);
+    color: #0f1a1a;
+  }
+
+  .rider-info {
+    flex: 1;
+  }
+
+  .rider-name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gender-pill {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .gender-pill.m {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+
+  .gender-pill.f {
+    background: rgba(244, 114, 182, 0.18);
+    color: #f472b6;
+  }
+
+  .rider-meta {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .rider-score {
+    text-align: right;
+  }
+
+  .score-pct {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--accent-blue);
+  }
+
+  .score-adj {
+    font-size: 0.8rem;
+    color: var(--accent-teal);
+    font-weight: 600;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 1.1rem;
+    padding: 4px 6px;
+    cursor: pointer;
+    opacity: 0.8;
+  }
+
+  /* Settings / Formula Tab */
+  .formula-display {
+    background: #0b1414;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    color: var(--accent-teal);
+    line-height: 1.5;
+    margin-top: 12px;
+    word-break: break-word;
+  }
+
+  .radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .radio-card input {
+    width: auto;
+    margin-top: 3px;
+  }
+
+  .radio-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+
+  .radio-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="app-title">
+      <div class="app-icon">CG</div>
+      <span>Cycle Grader</span>
+    </div>
+    <span class="mode-badge" id="activeTierBadge">Novice &bull; 30 km/h</span>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('grade', this)">Grade</button>
+    <button class="tab-btn" onclick="switchTab('compare', this)">Compare</button>
+    <button class="tab-btn" onclick="switchTab('formula', this)">Formula</button>
+  </div>
+</header>
+
+<main>
+  <!-- BENCHMARK QUICK SWITCHER -->
+  <div class="benchmark-bar" id="globalBenchmarkBar">
+    <div class="benchmark-label">
+      <span>100% Benchmark Tier</span>
+      <span id="targetTimeHint">17 km Target: 34:00</span>
+    </div>
+    <div class="tier-pills">
+      <button class="tier-btn active" data-speed="30" onclick="selectTier(30)">
+        <span class="tier-name">Novice</span>
+        <span class="tier-speed">30 km/h</span>
+      </button>
+      <button class="tier-btn" data-speed="35" onclick="selectTier(35)">
+        <span class="tier-name">Intermediate</span>
+        <span class="tier-speed">35 km/h</span>
+      </button>
+      <button class="tier-btn" data-speed="40" onclick="selectTier(40)">
+        <span class="tier-name">Elite</span>
+        <span class="tier-speed">40 km/h</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: SINGLE RIDER GRADE -->
+  <section id="tab-grade" class="tab-panel active">
+    <p class="subtitle">
+      Grade a cycling road race performance based on distance, gender, age, bodyweight, and finish time.
+    </p>
+
+    <div class="form-group">
+      <label for="g-distance">Distance:</label>
+      <div class="input-wrap">
+        <input type="number" id="g-distance" value="17" step="0.1" min="0.1" oninput="updateTargetHint()">
+        <span class="unit-tag">km</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Gender:</label>
+      <div class="input-wrap">
+        <div class="gender-toggle">
+          <button type="button" class="gender-btn active" id="g-btn-m" onclick="selectSingleGender('M')">Male</button>
+          <button type="button" class="gender-btn" id="g-btn-f" onclick="selectSingleGender('F')">Female</button>
+        </div>
+        <span class="unit-tag"></span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="g-age">Age:</label>
+      <div class="input-wrap">
+        <input type="number" id="g-age" value="45" min="10" max="100">
+        <span class="unit-tag">yrs</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="g-weight">Bodyweight:</label>
+      <div class="input-wrap">
+        <input type="number" id="g-weight" value="125" step="0.5" min="30" max="250">
+        <span class="unit-tag">kg</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Finish time:</label>
+      <div class="input-wrap">
+        <div class="time-inputs">
+          <input type="number" id="g-hrs" value="0" min="0" max="24" aria-label="Hours">
+          <span class="time-sep">:</span>
+          <input type="number" id="g-mins" value="48" min="0" max="59" aria-label="Minutes">
+          <span class="time-sep">:</span>
+          <input type="number" id="g-secs" value="0" min="0" max="59" aria-label="Seconds">
+        </div>
+        <span class="unit-tag">h:m:s</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="computeSingleGrade()">Compute</button>
+      <button class="btn btn-secondary" onclick="resetSingleGrade()">Reset</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: MULTI-RIDER COMPARE LEADERBOARD -->
+  <section id="tab-compare" class="tab-panel">
+    <p class="subtitle">
+      Rank men and women fairly together across different ages and bodyweights on the same race distance.
+    </p>
+
+    <div class="card">
+      <div class="card-title">Race Setup & Add Rider</div>
+      <div class="grid-2">
+        <div class="field-col">
+          <label for="c-distance">Race Distance (km)</label>
+          <input type="number" id="c-distance" value="17" step="0.1" oninput="renderLeaderboard(); updateTargetHint();">
+        </div>
+        <div class="field-col">
+          <label for="c-name">Rider Name</label>
+          <input type="text" id="c-name" class="name-input" placeholder="e.g. Sarah">
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="field-col">
+          <label for="c-gender">Gender</label>
+          <select id="c-gender">
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label for="c-age">Age (yrs)</label>
+          <input type="number" id="c-age" placeholder="35">
+        </div>
+        <div class="field-col">
+          <label for="c-weight">Weight (kg)</label>
+          <input type="number" id="c-weight" placeholder="70" step="0.5">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-col">
+          <label for="c-mins">Minutes</label>
+          <input type="number" id="c-mins" placeholder="38" min="0">
+        </div>
+        <div class="field-col">
+          <label for="c-secs">Seconds</label>
+          <input type="number" id="c-secs" placeholder="00" min="0" max="59">
+        </div>
+      </div>
+
+      <button class="btn btn-accent" style="width:100%; margin-top:6px;" onclick="addRider()">+ Add Rider to Leaderboard</button>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span class="card-title" style="margin:0;">Fair Race Rankings</span>
+      <button class="btn-secondary" style="padding:4px 10px; font-size:0.75rem; border-radius:4px;" onclick="loadSampleRiders()">Load Sample Roster</button>
+    </div>
+
+    <div id="leaderboard" class="leaderboard-list"></div>
+  </section>
+
+  <!-- TAB 3: FORMULA & CALIBRATION -->
+  <section id="tab-formula" class="tab-panel">
+    <p class="subtitle">
+      Customize your 100% benchmark speed, gender fairness adjustment, and weight/age handicap model.
+    </p>
+
+    <div class="card">
+      <div class="card-title">100% Benchmark Speed Presets</div>
+      <div class="tier-pills" style="margin-bottom: 14px;">
+        <button class="tier-btn active" data-speed="30" onclick="selectTier(30)">
+          <span class="tier-name">Novice</span>
+          <span class="tier-speed">30 km/h</span>
+        </button>
+        <button class="tier-btn" data-speed="35" onclick="selectTier(35)">
+          <span class="tier-name">Intermediate</span>
+          <span class="tier-speed">35 km/h</span>
+        </button>
+        <button class="tier-btn" data-speed="40" onclick="selectTier(40)">
+          <span class="tier-name">Elite</span>
+          <span class="tier-speed">40 km/h</span>
+        </button>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="s-pace">Custom Speed:</label>
+        <div class="input-wrap">
+          <input type="number" id="s-pace" value="30" step="0.5" min="15" max="60" oninput="updateSettings()">
+          <span class="unit-tag">km/h</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Gender Fairness Calibration</div>
+      <div class="form-group" style="margin-bottom: 8px;">
+        <label for="s-female-credit">Female Time Credit:</label>
+        <div class="input-wrap">
+          <input type="number" id="s-female-credit" value="11" step="0.5" min="0" max="25" oninput="updateSettings()">
+          <span class="unit-tag">%</span>
+        </div>
+      </div>
+      <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.45;">
+        Standard road cycling time-trial records and sports-science benchmarks show an <strong>11%</strong> average physiological pace gap between elite/recreational men and women, plus a <strong>62 kg</strong> female reference weight (vs. <strong>75 kg</strong> for men).
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Handicap Formula Mode</div>
+
+      <label class="radio-card">
+        <input type="radio" name="formulaMode" value="physics" checked onchange="updateSettings()">
+        <div>
+          <div class="radio-title">Physics Power-to-Weight Equalizer (Recommended)</div>
+          <div class="radio-desc">Uses aerodynamic &amp; mass scaling <code>(RefWeight / Weight)^0.65</code> (75 kg Male / 62 kg Female) plus 0.75%/yr over age 35.</div>
+        </div>
+      </label>
+
+      <label class="radio-card">
+        <input type="radio" name="formulaMode" value="linear" onchange="updateSettings()">
+        <div>
+          <div class="radio-title">Standard Linear Handicap (0.35% / kg)</div>
+          <div class="radio-desc">Milder weight credit (0.35% per kg over reference weight) plus 0.75%/yr over age 35.</div>
+        </div>
+      </label>
+
+      <div class="formula-display" id="formulaText"></div>
+    </div>
+  </section>
+</main>
+
+<!-- POPUP DIALOG (MATCHING SCREENSHOT) -->
+<div class="result-modal-overlay" id="resultModal" onclick="closeModal(event)">
+  <div class="result-dialog" onclick="event.stopPropagation()">
+    <div class="dialog-header" id="modalTitle">17 km Cycle Grade</div>
+    <div class="dialog-body">
+      <div class="stat-row">
+        <span class="stat-label">Performance:</span>
+        <span class="stat-value" id="modalPerf">100.00%</span>
+      </div>
+      <div class="stat-row" style="margin-bottom:0;">
+        <span class="stat-label">Adjusted Time:</span>
+        <span class="stat-value" id="modalAdj">34:00</span>
+      </div>
+      <div class="breakdown-box" id="modalBreakdown"></div>
+    </div>
+    <div class="dialog-footer">
+      <button class="dialog-ok" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // State & Sample Data
+  let riders = JSON.parse(localStorage.getItem('cycleGraderRidersV3')) || [
+    { id: 1, name: 'Tommy', gender: 'M', age: 45, weight: 125, rawSeconds: 48 * 60 },
+    { id: 2, name: 'Raiden', gender: 'M', age: 36, weight: 86, rawSeconds: 34 * 60 },
+    { id: 3, name: 'Alfred', gender: 'M', age: 58, weight: 93, rawSeconds: 45 * 60 }
+  ];
+
+  let settings = JSON.parse(localStorage.getItem('cycleGraderSettingsV3')) || {
+    mode: 'physics',
+    standardSpeedKmh: 30,
+    femaleCreditPct: 11
+  };
+
+  let singleGender = 'M';
+  let currentTab = 'grade';
+
+  function saveState() {
+    localStorage.setItem('cycleGraderRidersV3', JSON.stringify(riders));
+    localStorage.setItem('cycleGraderSettingsV3', JSON.stringify(settings));
+  }
+
+  function selectSingleGender(g) {
+    singleGender = g;
+    document.getElementById('g-btn-m').classList.toggle('active', g === 'M');
+    document.getElementById('g-btn-f').classList.toggle('active', g === 'F');
+  }
+
+  function getTierLabel(speed) {
+    if (speed === 30) return 'Novice';
+    if (speed === 35) return 'Intermediate';
+    if (speed === 40) return 'Elite';
+    return 'Custom';
+  }
+
+  function selectTier(speed) {
+    settings.standardSpeedKmh = speed;
+    document.getElementById('s-pace').value = speed;
+    updateSettings();
+  }
+
+  function updateTargetHint() {
+    const dist = currentTab === 'compare'
+      ? (parseFloat(document.getElementById('c-distance').value) || 17)
+      : (parseFloat(document.getElementById('g-distance').value) || 17);
+    const targetSecs = dist * (3600 / settings.standardSpeedKmh);
+    document.getElementById('targetTimeHint').textContent = `${dist} km Target: ${formatTime(targetSecs)}`;
+  }
+
+  // Core Grading Engine (Age + Bodyweight + Gender)
+  function calculateGrade(distanceKm, gender, age, weightKg, rawSeconds) {
+    // 1. Age Factor (0.75% per year over 35)
+    const ageOver = Math.max(0, age - 35);
+    const ageFactor = Math.max(0.5, 1 - (ageOver * 0.0075));
+
+    // 2. Gender Factor & Gender-Specific Reference Weight (75 kg Male, 62 kg Female)
+    const isFemale = (gender === 'F');
+    const refWeight = isFemale ? 62 : 75;
+    const genderFactor = isFemale ? Math.max(0.7, 1 - (settings.femaleCreditPct / 100)) : 1.0;
+
+    // 3. Bodyweight Factor relative to Gender Reference Weight
+    let weightFactor = 1;
+    if (settings.mode === 'physics') {
+      weightFactor = Math.pow(refWeight / Math.max(35, weightKg), 0.65);
+    } else {
+      weightFactor = Math.max(0.5, 1 - ((weightKg - refWeight) * 0.0035));
+    }
+
+    const combinedFactor = ageFactor * weightFactor * genderFactor;
+    const adjustedSeconds = rawSeconds * combinedFactor;
+
+    const secPerKm = 3600 / settings.standardSpeedKmh;
+    const standardSeconds = distanceKm * secPerKm;
+
+    const performancePct = adjustedSeconds > 0 ? (standardSeconds / adjustedSeconds) * 100 : 0;
+
+    return {
+      ageFactor,
+      weightFactor,
+      genderFactor,
+      combinedFactor,
+      adjustedSeconds,
+      performancePct
+    };
+  }
+
+  function formatTime(totalSecs) {
+    const secs = Math.round(totalSecs);
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    const s = secs % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    if (h > 0) {
+      return `${h}:${pad(m)}:${pad(s)}`;
+    }
+    return `${m}:${pad(s)}`;
+  }
+
+  // Tab Navigation
+  function switchTab(tabId, btn) {
+    currentTab = tabId;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+
+    document.getElementById('globalBenchmarkBar').style.display = (tabId === 'formula') ? 'none' : 'block';
+
+    updateTargetHint();
+    if (tabId === 'compare') renderLeaderboard();
+  }
+
+  // Single Rider Grade Action
+  function computeSingleGrade() {
+    const dist = parseFloat(document.getElementById('g-distance').value) || 17;
+    const age = parseInt(document.getElementById('g-age').value) || 35;
+    const weight = parseFloat(document.getElementById('g-weight').value) || 75;
+    const h = parseInt(document.getElementById('g-hrs').value) || 0;
+    const m = parseInt(document.getElementById('g-mins').value) || 0;
+    const s = parseInt(document.getElementById('g-secs').value) || 0;
+
+    const rawSeconds = (h * 3600) + (m * 60) + s;
+    if (rawSeconds <= 0) {
+      alert('Please enter a valid finish time.');
+      return;
+    }
+
+    const res = calculateGrade(dist, singleGender, age, weight, rawSeconds);
+    const tierName = getTierLabel(settings.standardSpeedKmh);
+    const genderLabel = singleGender === 'F' ? 'Female' : 'Male';
+
+    document.getElementById('modalTitle').textContent = `${dist} km Cycle Grade (${tierName})`;
+    document.getElementById('modalPerf').textContent = `${res.performancePct.toFixed(2)}%`;
+    document.getElementById('modalAdj').textContent = formatTime(res.adjustedSeconds);
+
+    const savedSecs = Math.round(rawSeconds - res.adjustedSeconds);
+    const creditText = savedSecs >= 0
+      ? `Total Time Credit: -${formatTime(savedSecs)}`
+      : `Lightweight Adjustment: +${formatTime(Math.abs(savedSecs))}`;
+
+    document.getElementById('modalBreakdown').innerHTML = `
+      Benchmark: <strong>${tierName} (${settings.standardSpeedKmh} km/h)</strong><br>
+      Profile: <strong>${genderLabel}</strong> &bull; Age <strong>${age}</strong> &bull; <strong>${weight} kg</strong> &bull; Raw: <strong>${formatTime(rawSeconds)}</strong><br>
+      ${creditText} (Factor: ${(res.combinedFactor * 100).toFixed(1)}%)
+    `;
+
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function resetSingleGrade() {
+    document.getElementById('g-distance').value = '17';
+    selectSingleGender('M');
+    document.getElementById('g-age').value = '35';
+    document.getElementById('g-weight').value = '75';
+    document.getElementById('g-hrs').value = '0';
+    document.getElementById('g-mins').value = '34';
+    document.getElementById('g-secs').value = '0';
+    updateTargetHint();
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('resultModal')) {
+      document.getElementById('resultModal').classList.remove('open');
+    }
+  }
+
+  // Compare Leaderboard Actions
+  function addRider() {
+    const name = document.getElementById('c-name').value.trim() || `Rider ${riders.length + 1}`;
+    const gender = document.getElementById('c-gender').value;
+    const age = parseInt(document.getElementById('c-age').value);
+    const weight = parseFloat(document.getElementById('c-weight').value);
+    const mins = parseInt(document.getElementById('c-mins').value) || 0;
+    const secs = parseInt(document.getElementById('c-secs').value) || 0;
+
+    if (!age || !weight || (mins === 0 && secs === 0)) {
+      alert('Please enter Age, Bodyweight, and Finish Time.');
+      return;
+    }
+
+    riders.push({
+      id: Date.now(),
+      name,
+      gender,
+      age,
+      weight,
+      rawSeconds: (mins * 60) + secs
+    });
+
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-age').value = '';
+    document.getElementById('c-weight').value = '';
+    document.getElementById('c-mins').value = '';
+    document.getElementById('c-secs').value = '';
+
+    saveState();
+    renderLeaderboard();
+  }
+
+  function removeRider(id) {
+    riders = riders.filter(r => r.id !== id);
+    saveState();
+    renderLeaderboard();
+  }
+
+  function loadSampleRiders() {
+    riders = [
+      { id: 1, name: 'Tommy', gender: 'M', age: 45, weight: 125, rawSeconds: 48 * 60 },
+      { id: 2, name: 'Raiden', gender: 'M', age: 36, weight: 86, rawSeconds: 34 * 60 },
+      { id: 3, name: 'Alfred', gender: 'M', age: 58, weight: 93, rawSeconds: 45 * 60 }
+    ];
+    saveState();
+    renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    const dist = parseFloat(document.getElementById('c-distance').value) || 17;
+    const container = document.getElementById('leaderboard');
+
+    if (riders.length === 0) {
+      container.innerHTML = `<p style="color:var(--text-secondary); text-align:center; padding:20px;">No riders added yet.</p>`;
+      return;
+    }
+
+    const scored = riders.map(r => {
+      const g = r.gender || 'M';
+      const res = calculateGrade(dist, g, r.age, r.weight, r.rawSeconds);
+      return { ...r, gender: g, ...res };
+    }).sort((a, b) => b.performancePct - a.performancePct);
+
+    container.innerHTML = scored.map((r, idx) => `
+      <div class="rider-item ${idx === 0 ? 'rank-1' : ''}">
+        <div class="rank-badge">${idx + 1}</div>
+        <div class="rider-info">
+          <div class="rider-name">
+            ${r.name}
+            <span class="gender-pill ${r.gender.toLowerCase()}">${r.gender === 'F' ? 'Female' : 'Male'}</span>
+            ${idx === 0 ? '🏆' : ''}
+          </div>
+          <div class="rider-meta">${r.age} yrs &bull; ${r.weight} kg &bull; Raw: ${formatTime(r.rawSeconds)}</div>
+        </div>
+        <div class="rider-score">
+          <div class="score-pct">${r.performancePct.toFixed(2)}%</div>
+          <div class="score-adj">Adj: ${formatTime(r.adjustedSeconds)}</div>
+        </div>
+        <button class="del-btn" onclick="removeRider(${r.id})" title="Remove">&times;</button>
+      </div>
+    `).join('');
+  }
+
+  // Settings & Formula Display
+  function updateSettings() {
+    const selected = document.querySelector('input[name="formulaMode"]:checked').value;
+    const speed = parseFloat(document.getElementById('s-pace').value) || 30;
+    const femCredit = parseFloat(document.getElementById('s-female-credit').value);
+    settings.mode = selected;
+    settings.standardSpeedKmh = speed;
+    settings.femaleCreditPct = isNaN(femCredit) ? 11 : femCredit;
+
+    const tierName = getTierLabel(speed);
+    document.getElementById('activeTierBadge').textContent = `${tierName} • ${speed} km/h`;
+
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      const btnSpeed = parseFloat(btn.getAttribute('data-speed'));
+      if (btnSpeed === speed) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    updateTargetHint();
+
+    const fBox = document.getElementById('formulaText');
+    if (selected === 'physics') {
+      fBox.innerHTML = `
+        <strong>Active Benchmark:</strong> ${tierName} (${speed} km/h)<br>
+        <strong>Gender Calibration:</strong> Male (Ref 75 kg, 0% credit) | Female (Ref 62 kg, ${settings.femaleCreditPct}% credit)<br>
+        <strong>Active Equation (Physics Equalizer):</strong><br>
+        Age_Factor = 1 - (max(0, Age - 35) &times; 0.0075)<br>
+        Weight_Factor = (RefWeight / Weight)^0.65<br>
+        Gender_Factor = Female ? ${(1 - settings.femaleCreditPct/100).toFixed(2)} : 1.00<br>
+        Adjusted_Time = Raw_Time &times; Age_Factor &times; Weight_Factor &times; Gender_Factor<br>
+        Performance_% = ((Distance &times; ${(3600/speed).toFixed(1)}s) / Adjusted_Time) &times; 100
+      `;
+    } else {
+      fBox.innerHTML = `
+        <strong>Active Benchmark:</strong> ${tierName} (${speed} km/h)<br>
+        <strong>Gender Calibration:</strong> Male (Ref 75 kg, 0% credit) | Female (Ref 62 kg, ${settings.femaleCreditPct}% credit)<br>
+        <strong>Active Equation (Linear 0.35%):</strong><br>
+        Age_Factor = 1 - (max(0, Age - 35) &times; 0.0075)<br>
+        Weight_Factor = 1 - ((Weight - RefWeight) &times; 0.0035)<br>
+        Gender_Factor = Female ? ${(1 - settings.femaleCreditPct/100).toFixed(2)} : 1.00<br>
+        Adjusted_Time = Raw_Time &times; Age_Factor &times; Weight_Factor &times; Gender_Factor<br>
+        Performance_% = ((Distance &times; ${(3600/speed).toFixed(1)}s) / Adjusted_Time) &times; 100
+      `;
+    }
+
+    saveState();
+    renderLeaderboard();
+  }
+
+  // Initialize on Load
+  document.querySelector(`input[name="formulaMode"][value="${settings.mode}"]`).checked = true;
+  document.getElementById('s-pace').value = settings.standardSpeedKmh;
+  document.getElementById('s-female-credit').value = settings.femaleCreditPct;
+  updateSettings();
+</script>
+</body>
+</html>
